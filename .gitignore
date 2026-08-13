@@ -1,0 +1,46 @@
+# === Alleen code versioneren. Data, audio en gevoelige stukken NIET. ===
+
+# Audio (vertrouwelijke opnames, veel te groot voor GitHub)
+Audio/
+zonder_timecode/
+*.wav
+*.WAV
+*.mp3
+
+# Scrape-data en caches (persoonsgegevens: verhuurders, adressen)
+data/
+snapshots/
+*.csv
+*_cache.csv
+
+# Python-omgeving en caches
+.venv/
+venv/
+__pycache__/
+*.pyc
+
+# Office- en PDF-bestanden (data, referentie, gevoelige documenten)
+*.xlsx
+*.xls
+*.docx
+*.doc
+*.pdf
+~$*
+
+# Opgeslagen webpagina's / scrape-artefacten
+*_files/
+*.html
+
+# Verhaal/redactie
+verhaalopzet*
+Backup*
+KAMER*
+
+# Test-, oefen- en verkenscripts (niet nodig in de repo)
+test.py
+test_json.py
+tutorial_next_data.py
+explore_json.py
+
+# Systeem
+.DS_Store
