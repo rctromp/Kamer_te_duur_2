@@ -109,9 +109,9 @@ STANDAARD_AANNAMES = {
     "keuken_gedeeld": "gedeeld",
     "badkamer_gedeeld": "gedeeld",
     "toilet_gedeeld": "gedeeld",
-    # energielabel: geadverteerd label uit de scrape; ontbreekt het, dan valt
-    # de energieberekening terug op label C (zie punten_energie).
-    "energielabel": "C",
+    # energielabel: wordt door de runner gezet (EP-Online of geadverteerd).
+    # Leeg = geen geldig label = 0 energiepunten (geen aanname meer).
+    "energielabel": "",
     # -- luxe keuken, realistisch uitgerust (details staan vaak niet in de
     #    advertentie): verwarmd, aanrecht 2-3 m, afzuigkap, inductie,
     #    eenhandsmengkraan, inbouwkoelkast, inbouwvrieskast, inbouwmagnetron,
@@ -333,15 +333,18 @@ def punten_buiten(kamer, bewoners):
 def punten_energie(kamer, bewoners):
     """Rubriek 4 (energieprestatie):  kameroppervlakte x factor(energielabel).
 
-    De factor per label komt uit energie_tabellen.py (officiele tabel). Is er
-    geen geldig label, dan gebruiken we conservatief label C (0,35 punt/m2) als
-    aanname. (Vervangt de oude, foutieve sheet-formule.)
+    De factor per label komt uit energie_tabellen.py (officiele tabel). Er wordt
+    GEEN label meer aangenomen: is er geen geldig label, dan levert energie 0
+    punten op. Welk label gebruikt wordt (EP-Online of geadverteerd) bepaalt de
+    runner; die zet het in het veld 'energielabel'.
     """
-    factor = factor_voor_label(kamer.get("energielabel"))
+    factor = kamer.get("energie_factor")
+    if factor in (None, ""):
+        factor = factor_voor_label(kamer.get("energielabel"))
     if factor is None:
-        factor = factor_voor_label("C")  # conservatieve aanname bij ontbrekend label
+        return 0.0
     kamer_m2 = naar_getal(kamer["kamer_m2"])
-    return kamer_m2 * factor
+    return kamer_m2 * float(factor)
 
 
 # ---------------------------------------------------------------------------

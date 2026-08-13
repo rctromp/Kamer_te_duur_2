@@ -123,7 +123,13 @@ def main():
 
     cache = lees_cache()
     via_eponline = adressen_met_bouwjaar_uit_eponline() & adressen
-    nog_te_doen = [a for a in adressen if a not in cache and a not in via_eponline]
+
+    # opnieuw proberen als het nog niet gedaan is, of als de vorige poging een
+    # fout gaf (bv. sleutel was nog niet actief, of tijdelijke API-fout).
+    def klaar(a):
+        return a in cache and cache[a] != "fout"
+
+    nog_te_doen = [a for a in adressen if not klaar(a) and a not in via_eponline]
     print(f"Unieke adressen            : {len(adressen)}")
     print(f"  al bouwjaar via EP-Online: {len(via_eponline)}")
     print(f"  al in BAG-cache          : {len(cache)}")

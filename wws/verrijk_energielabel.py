@@ -96,7 +96,7 @@ def label_ophalen(postcode, huisnummer):
     beste = sorted(records, key=datum, reverse=True)[0]
 
     return {
-        "energielabel": str(zoek_veld(beste, "energieklasse", "klasse", "label") or "").strip(),
+        "energielabel": str(zoek_veld(beste, "energieklasse") or "").strip(),
         "bouwjaar": str(zoek_veld(beste, "bouwjaar") or "").strip(),
         "registratiedatum": str(zoek_veld(beste, "registratie") or "")[:10],
         "geldig_tot": str(zoek_veld(beste, "geldig") or "")[:10],
@@ -119,7 +119,12 @@ def main():
             adressen.add((postcode, huisnummer))
 
     cache = lees_cache()
-    nog_te_doen = [a for a in adressen if a not in cache]
+    # opnieuw ophalen als het nog niet gedaan is, of als de vorige poging een
+    # fout gaf (bv. tijdelijke API-fout of rate limiting).
+    def klaar(a):
+        r = cache.get(a)
+        return r is not None and r.get("energielabel") != "fout"
+    nog_te_doen = [a for a in adressen if not klaar(a)]
     print(f"Unieke adressen: {len(adressen)}  |  al in cache: {len(cache)}  |  op te halen: {len(nog_te_doen)}")
 
     for i, (postcode, huisnummer) in enumerate(nog_te_doen, 1):

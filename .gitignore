@@ -31,10 +31,8 @@ __pycache__/
 *_files/
 *.html
 
-# Verhaal/redactie
-verhaalopzet*
-Backup*
-KAMER*
+# (Verhaal/redactie-documenten worden al afgevangen door *.docx / *.pdf hierboven.
+#  Bewust géén brede naam-patronen als KAMER* — die raken op macOS ook 'kamernet'.)
 
 # Test-, oefen- en verkenscripts (niet nodig in de repo)
 test.py
